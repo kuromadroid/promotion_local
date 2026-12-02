@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { AnalyticsSearchParams, resolveAnalyticsPeriod } from "@/lib/adminAnalytics";
 import { getRestaurantReport } from "@/lib/adminReport";
-import { buildDmText, buildImagePrompt, changeLabel, reportFigures, reportPeriodLabel } from "@/lib/reportText";
+import { buildDmText, changeLabel, reportFigures, reportPeriodLabel } from "@/lib/reportText";
+import { buildReportCardData } from "@/lib/reportCardData";
+import { ReportExporter } from "@/components/admin/report/ReportExporter";
 import { getRestaurantOptions } from "../coupons/restaurantOptions";
 import { CopyBox } from "./CopyBox";
 
@@ -37,7 +39,7 @@ export default async function AdminReportsPage({
         <p className="text-xs font-bold tracking-[0.16em] text-(--color-coral-deep)">REPORT DM</p>
         <h1 className="mt-1 text-2xl font-black text-(--color-navy)">お店に送る計測レポート</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-(--color-ink-soft)">
-          店舗と期間を選ぶと、レポート画像をChatGPTで作るための指示文と、一緒に送るDMの文面を作ります。
+          店舗と期間を選ぶと、お店に送るレポート画像と、一緒に送るDMの文面を作ります。
           数字は本番ホテル経由のアクセスだけです（デモホテルは含みません）。
         </p>
       </div>
@@ -138,13 +140,17 @@ export default async function AdminReportsPage({
             )}
           </section>
 
-          <CopyBox
-            key={`prompt-${restaurant.id}-${period.startDate}-${period.endDate}`}
-            title="① ChatGPTに貼る指示文（画像づくり）"
-            description="ChatGPTに貼り付けて画像を作ってもらいます。新規営業で使っている一枚画像を一緒に添付すると、同じテイストで作られます。できあがった画像の数字が下の数字と合っているか必ず確認してください。"
-            text={buildImagePrompt(report, restaurant.name)}
-            rows={18}
-          />
+          <section className="rounded-2xl border border-(--color-line) bg-white p-5">
+            <h2 className="text-sm font-bold text-(--color-navy)">① レポート画像</h2>
+            <p className="mt-1 mb-4 text-xs leading-5 text-(--color-ink-soft)">
+              上の数字から作った画像です。保存してDMに添付してください。
+            </p>
+            <ReportExporter
+              key={`card-${restaurant.id}-${period.startDate}-${period.endDate}`}
+              data={buildReportCardData(report, restaurant.name)}
+              fileName={`report-${restaurant.id}-${period.startDate}.png`}
+            />
+          </section>
           <CopyBox
             key={`dm-${restaurant.id}-${period.startDate}-${period.endDate}`}
             title="② DMの文面"

@@ -1,6 +1,6 @@
 import type { RestaurantReport } from "@/lib/adminReport";
 
-const LANGUAGE_NAMES: Record<string, string> = {
+export const LANGUAGE_NAMES: Record<string, string> = {
   ja: "日本語",
   en: "英語",
   "zh-CN": "中国語（簡体字）",
@@ -44,6 +44,11 @@ export function reportFigures(report: RestaurantReport): ReportFigure[] {
   return figures.filter((f) => f.always || f.value > 0);
 }
 
+/** Percent change from `previous`, or null when there is nothing to compare against. */
+export function changePercent(value: number, previous: number) {
+  return previous === 0 ? null : Math.round(((value - previous) / previous) * 100);
+}
+
 export function changeLabel(value: number, previous: number, previousLabel: string) {
   // No comparison against zero: "+∞%" or "no data" reads badly in a customer report.
   if (previous === 0) return "";
@@ -53,7 +58,7 @@ export function changeLabel(value: number, previous: number, previousLabel: stri
   return `${previousLabel}比 ${diff > 0 ? "+" : ""}${percent}%`;
 }
 
-function topLanguages(report: RestaurantReport) {
+export function topLanguages(report: RestaurantReport) {
   const total = report.languages.reduce((sum, l) => sum + l.sessions, 0);
   if (total === 0) return [];
   return report.languages
@@ -63,57 +68,6 @@ function topLanguages(report: RestaurantReport) {
       name: LANGUAGE_NAMES[l.language] ?? l.language,
       share: Math.round((l.sessions / total) * 100),
     }));
-}
-
-/** Prompt to paste into ChatGPT, which draws the one-page report image. */
-export function buildImagePrompt(report: RestaurantReport, restaurantName: string) {
-  const periodLabel = reportPeriodLabel(report);
-  const previousLabel = report.previousPeriod.label;
-  const figures = reportFigures(report);
-  const highIntent = report.current.highIntentSessions;
-  const languages = topLanguages(report);
-  const hotels = report.current.listingHotels.map((h) => h.name);
-
-  const lines = [
-    "飲食店のオーナー様に送る、月次の集客レポート画像を1枚作ってください。",
-    "",
-    "## デザイン",
-    "- 縦長 1080×1350px（スマホのDMでそのまま読めるサイズ）",
-    "- 新規営業で使っている一枚資料と同じテイスト。参考画像を添付した場合は、そのレイアウト・色・フォントの雰囲気に合わせてください",
-    "- サービス名「Sapporo Bites」（札幌のホテル宿泊者向け飲食店ガイド）を上部に小さく入れる",
-    "- 色：ネイビー #1E2A4A を基調、強調はコーラル #E8623F、アクセントにゴールド #C9A25D、背景はオフホワイト #FAF9F6",
-    "- 日本語の文字は大きく、読みやすいゴシック体。数字は特に大きく目立たせる",
-    "- 写真や人物は入れず、アイコンと数字中心のシンプルなインフォグラフィック",
-    "",
-    "## 載せる内容（文字と数字はこの通りに。ここにない数字は作らないこと）",
-    `- タイトル：「${restaurantName} 様　${periodLabel} 掲載レポート」`,
-    `- メインの数字：「ホテル宿泊者のうち ${highIntent.toLocaleString()} 人が、来店につながる行動（地図・予約・電話）をしました」`,
-    "- 数字カード：",
-    ...figures.map((f) => {
-      const change = changeLabel(f.value, f.previous, previousLabel);
-      return `  - ${f.label}：${f.value.toLocaleString()}${f.unit}${change ? `（${change}）` : ""}`;
-    }),
-  ];
-
-  if (report.coupon.openSessions > 0 || report.coupon.uses > 0) {
-    lines.push(
-      `  - クーポンを開いた人：${report.coupon.openSessions.toLocaleString()}人／「使用する」が押された回数：${report.coupon.uses.toLocaleString()}回`
-    );
-  }
-  if (languages.length > 0) {
-    lines.push(
-      `- 見ている人の言語（円グラフか横棒）：${languages.map((l) => `${l.name} ${l.share}%`).join("、")}`
-    );
-  }
-  if (hotels.length > 0) {
-    lines.push(`- 掲載中のホテル：${hotels.join("、")}`);
-  }
-  lines.push(
-    "- 下部に小さく注記：「人数は同じ人の重複を除いた数です。集計：Sapporo Bites」",
-    "",
-    "数字・店名・ホテル名は一字一句変えずに入れてください。"
-  );
-  return lines.join("\n");
 }
 
 /** Text of the DM that goes with the image. */
