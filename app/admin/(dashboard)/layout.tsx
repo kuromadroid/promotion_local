@@ -35,6 +35,9 @@ export default async function AdminDashboardLayout({
             <Link href="/admin/analytics" className="shrink-0 whitespace-nowrap text-xs text-white/80 hover:text-white sm:text-sm">
               アクセス状況
             </Link>
+            <Link href="/admin/reports" className="shrink-0 whitespace-nowrap text-xs text-white/80 hover:text-white sm:text-sm">
+              レポートDM
+            </Link>
             <form action={logoutAction}>
               <button type="submit" className="shrink-0 whitespace-nowrap text-xs text-white/70 hover:text-white sm:text-sm">
                 ログアウト
