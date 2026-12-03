@@ -4,6 +4,7 @@ import {
   AnalyticsPeriod,
   AnalyticsScope,
   RestaurantAnalytics,
+  getAnalyticsOverview,
   getRestaurantAnalytics,
 } from "@/lib/adminAnalytics";
 
@@ -24,6 +25,8 @@ export interface RestaurantReport {
   previous: RestaurantAnalytics;
   languages: ReportLanguage[];
   coupon: { openSessions: number; uses: number };
+  /** Guests who opened the Sapporo Bites guide at any hotel (site-wide), now and in the comparison period. */
+  siteSessions: { current: number; previous: number };
 }
 
 function dateKey(utcMs: number) {
@@ -137,10 +140,19 @@ export async function getRestaurantReport(
   scope: AnalyticsScope = "live"
 ): Promise<RestaurantReport> {
   const previousPeriod = previousPeriodOf(period);
-  const [current, previous, extras] = await Promise.all([
+  const [current, previous, extras, overview, previousOverview] = await Promise.all([
     getRestaurantAnalytics(restaurantId, period, scope),
     getRestaurantAnalytics(restaurantId, previousPeriod, scope),
     getLanguageAndCoupon(restaurantId, period, scope),
+    getAnalyticsOverview(period, scope),
+    getAnalyticsOverview(previousPeriod, scope),
   ]);
-  return { period, previousPeriod, current, previous, ...extras };
+  return {
+    period,
+    previousPeriod,
+    current,
+    previous,
+    ...extras,
+    siteSessions: { current: overview.summary.siteSessions, previous: previousOverview.summary.siteSessions },
+  };
 }

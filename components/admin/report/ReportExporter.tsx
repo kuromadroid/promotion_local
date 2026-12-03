@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { toPng } from "html-to-image";
 import type { ReportCardData } from "@/lib/reportCardData";
 import { REPORT_CARD_HEIGHT, REPORT_CARD_WIDTH, ReportCard } from "./ReportCard";
 
 /**
  * Shows the report card scaled to fit, and saves it as a full-size PNG.
  * The PNG is taken from an unscaled copy kept off screen, like the old sales
- * image tool did with html2canvas.
+ * image tool did with html2canvas. html-to-image is loaded only when the save
+ * button is pressed, so it is never part of any page's initial JavaScript.
  */
 export function ReportExporter({ data, fileName }: { data: ReportCardData; fileName: string }) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -32,7 +32,7 @@ export function ReportExporter({ data, fileName }: { data: ReportCardData; fileN
     setBusy(true);
     setStatus(null);
     try {
-      await document.fonts.ready;
+      const [{ toPng }] = await Promise.all([import("html-to-image"), document.fonts.ready]);
       const url = await toPng(exportRef.current, {
         width: REPORT_CARD_WIDTH,
         height: REPORT_CARD_HEIGHT,

@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
-const nextConfig: NextConfig = {
+const baseConfig: NextConfig = {
   images: {
     formats: ["image/webp"],
     qualities: [75, 85, 90],
@@ -30,4 +31,11 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * `*.dev.tsx` pages (e.g. app/dev/report-card/page.dev.tsx, the report card
+ * preview) exist only under `next dev`; production builds never include them.
+ */
+export default function nextConfig(phase: string): NextConfig {
+  const devOnly = phase === PHASE_DEVELOPMENT_SERVER ? ["dev.tsx"] : [];
+  return { ...baseConfig, pageExtensions: [...devOnly, "tsx", "ts", "jsx", "js"] };
+}
