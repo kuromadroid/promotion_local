@@ -31,6 +31,21 @@ export function reportPeriodLabel(report: RestaurantReport) {
   return `${formatDateJa(period.startDate, true)}〜${formatDateJa(period.endDate, !sameYear)}`;
 }
 
+/**
+ * Heading of the report card: "先月11月の掲載結果" for last month,
+ * "12月（3日まで）の掲載結果" for this month so far, otherwise the dates.
+ */
+export function reportHeadline(report: RestaurantReport) {
+  const { period } = report;
+  const [, month] = period.startDate.split("-").map(Number);
+  if (period.key === "last_month") return `先月${month}月の掲載結果`;
+  if (period.key === "this_month") {
+    const [, , day] = period.endDate.split("-").map(Number);
+    return `${month}月（${day}日まで）の掲載結果`;
+  }
+  return `${reportPeriodLabel(report)}の掲載結果`;
+}
+
 /** Customer-facing figures, in display order. Zero-valued optional figures are left out. */
 export function reportFigures(report: RestaurantReport): ReportFigure[] {
   const { current: c, previous: p } = report;
