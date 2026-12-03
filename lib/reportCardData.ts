@@ -103,6 +103,8 @@ const SAMPLE_DEFAULT: ReportCardData = {
  */
 export const SAMPLE_REPORT_CARDS: Record<string, ReportCardData> = {
   default: SAMPLE_DEFAULT,
+  /** The numbers of the design mock-up (work/report-card-mock.html), for comparing the card with it. */
+  mock: { ...SAMPLE_DEFAULT, metrics: { ...SAMPLE_DEFAULT.metrics, instagram: metric(0, 0) } },
   long: {
     ...SAMPLE_DEFAULT,
     restaurantName: "炭火焼肉と北海道ジンギスカン 大通公園西七丁目 はなれ別邸 本館",

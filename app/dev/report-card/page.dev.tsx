@@ -9,7 +9,7 @@ import { ReportExporter } from "@/components/admin/report/ReportExporter";
  *
  * /dev/report-card?sample=long        … the card at full size (1080×1280)
  * /dev/report-card?sample=long&ui=1   … the admin preview with the PNG save button
- * samples: default, long, noBreakdown, oneBreakdown, empty
+ * samples: mock (the numbers of work/report-card-mock.html), default, long, noBreakdown, oneBreakdown, empty
  */
 export default async function ReportCardPreviewPage({
   searchParams,
