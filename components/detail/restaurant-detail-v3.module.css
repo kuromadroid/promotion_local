@@ -357,7 +357,8 @@
   font-weight: 950;
 }
 .recommendLabel { font-size: 10px; color: var(--muted); font-weight: 800; }
-.recommendName { font-size: 15px; font-weight: 950; margin-top: 3px; }
+.recommendList { list-style: none; margin: 3px 0 0; padding: 0; display: grid; gap: 6px; }
+.recommendName { font-size: 15px; font-weight: 950; line-height: 1.45; }
 
 .infoList { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 .infoRow {

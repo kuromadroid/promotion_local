@@ -12,6 +12,7 @@ import { resolveReservationUrl } from "@/lib/reservationUrl";
 import { walkMinutes, walkSubtitle, isStationDistance } from "@/lib/distanceDisplay";
 import { openingHoursLines, formatClosedDays, formatHoursAsOf } from "@/lib/hoursDisplay";
 import styles from "./restaurant-detail-v3.module.css";
+import { splitRecommendedDishes } from "@/lib/recommendedDish";
 
 export function RestaurantDetailV3({
   hotelId,
@@ -194,7 +195,13 @@ export function RestaurantDetailV3({
               <div className={styles.recommendMark}>PICK</div>
               <div>
                 <div className={styles.recommendLabel}>{t("recommendedDish")}</div>
-                <div className={styles.recommendName}>{restaurant.recommendedDish}</div>
+                <ul className={styles.recommendList}>
+                  {splitRecommendedDishes(restaurant.recommendedDish).map((dish, i) => (
+                    <li key={i} className={styles.recommendName}>
+                      {dish}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </section>
