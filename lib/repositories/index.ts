@@ -12,7 +12,7 @@ import {
 import { nearestStation } from "@/lib/stations";
 import { isTagVisibleForHotel } from "@/lib/demoTags";
 import { DEFAULT_GENRES, Genre } from "@/lib/genres";
-import { isUiPreviewHotel } from "@/lib/uiPreview";
+import { showsCoupons } from "@/lib/uiPreview";
 
 function resolveName(record: Record<Locale, string>, locale: Locale) {
   return record[locale] ?? record.en ?? record[DEFAULT_LOCALE];
@@ -255,7 +255,7 @@ export async function getRestaurantsForHotel(
     })
     .filter((v): v is RestaurantView => v !== null);
 
-  if (isUiPreviewHotel(hotelId)) {
+  if (showsCoupons(hotelId)) {
     const coupons = await getCouponsByRestaurant(locale);
     views = views.map((v) => ({ ...v, coupon: coupons.get(v.id) }));
   }

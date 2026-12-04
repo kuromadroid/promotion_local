@@ -11,3 +11,11 @@ const UI_PREVIEW_HOTEL_IDS = new Set(["ui-preview"]);
 export function isUiPreviewHotel(hotelId: string) {
   return UI_PREVIEW_HOTEL_IDS.has(hotelId);
 }
+
+/** Hotels that show coupons (ribbon and coupon button) without the rest of
+ * the preview UI. */
+const COUPON_HOTEL_IDS = new Set(["hotel-d76a4d81"]);
+
+export function showsCoupons(hotelId: string) {
+  return isUiPreviewHotel(hotelId) || COUPON_HOTEL_IDS.has(hotelId);
+}
